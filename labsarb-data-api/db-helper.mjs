@@ -1,7 +1,7 @@
 // db-helper.mjs
 
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, PutCommand, GetCommand, UpdateCommand, ScanCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, PutCommand, GetCommand, UpdateCommand, ScanCommand, DeleteCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 
 const client = new DynamoDBClient({ region: "us-east-1" });
 const docClient = DynamoDBDocumentClient.from(client);
@@ -29,6 +29,14 @@ export const saveUser = async (data) => {
         expressionParts.push("#nm = :nm");
         expressionValues[":nm"] = data.name;
         expressionNames["#nm"] = "name";
+    }
+    if (data.name_en) {
+        expressionParts.push("name_en = :ne");
+        expressionValues[":ne"] = data.name_en;
+    }
+    if (data.faculty) {
+        expressionParts.push("faculty = :fc");
+        expressionValues[":fc"] = data.faculty;
     }
     if (data.email) {
         expressionParts.push("email = :em");
@@ -72,6 +80,16 @@ export const deleteUser = async (studentId) => {
 
 export const getAllLabResults = async () => {
     const command = new ScanCommand({ TableName: RESULTS_TABLE });
+    const response = await docClient.send(command);
+    return response.Items;
+};
+
+export const getLabResultsByStudent = async (studentId) => {
+    const command = new QueryCommand({
+        TableName: RESULTS_TABLE,
+        KeyConditionExpression: "student_id = :sid",
+        ExpressionAttributeValues: { ":sid": studentId }
+    });
     const response = await docClient.send(command);
     return response.Items;
 };

@@ -1,9 +1,22 @@
 import urllib.request
 import json
+import os
 import ssl
 
-# Token จากโค้ด Java ที่ให้มาตอนแรก
-ACCESS_TOKEN = "TU86ef004ae9c4dc077b0f5ee076f23388452133650814c706551da3b9bdbdde09a4fb72e5142d25ee2069187888c64b4d"
+# อ่าน key จาก environment variable หรือไฟล์ .env ที่ root ของ repo (ดู .env.example)
+def load_env():
+    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
+    if os.path.exists(env_path):
+        with open(env_path, encoding="utf-8") as f:
+            for line in f:
+                key, sep, value = line.strip().partition("=")
+                if sep and not key.startswith("#"):
+                    os.environ.setdefault(key.strip(), value.strip())
+
+load_env()
+ACCESS_TOKEN = os.environ.get("TU_APPLICATION_KEY")
+if not ACCESS_TOKEN:
+    raise SystemExit("ไม่พบ TU_APPLICATION_KEY กรุณาตั้งค่าในไฟล์ .env")
 
 def check_student(student_id):
     url = f"https://restapi.tu.ac.th/api/v2/profile/std/info/?id={student_id}"
